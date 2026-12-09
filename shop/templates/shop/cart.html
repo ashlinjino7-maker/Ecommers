@@ -1,0 +1,114 @@
+
+{% extends 'layouts/main.html' %}
+
+{% block title %}ShopCart | Online Shopping{% endblock title %}
+
+{% block content %}
+
+{% include 'inc/navbar.html' %}
+
+<section class="bg-light py-4 my-5">
+
+    <div class="container">
+
+        <div class="row g-4">
+
+            <div class="col-12">
+
+                <h4 class="mb-2">My Shopping Cart</h4>
+                <hr style="border-color: #b8bfc2;">
+
+            </div>
+
+            <div class="col-12">
+
+                <table class="table table-bordered table-hover bg-white">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Image</th>
+                            <th>Product Name</th>
+                            <th>Unit</th>
+                            <th>Quantity</th>
+                            <th>Amount</th>
+                            <th>Remove</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in cart %}
+
+                        <tr>
+
+                            <td>
+                                <img src="{{ item.product.image.url }}"
+                                     height="75"
+                                     width="75"
+                                     style="object-fit:cover;"
+                                     alt="{{ item.product.name }}">
+                            </td>
+
+                            <td>
+                                {{ item.product.name }}
+                            </td>
+
+                            <td>
+                                {{ item.product.selling_price | stringformat:'d' }}
+                            </td>
+                                                           
+                            <td>
+                                 {{ item.product_qty }}
+                            </td>
+
+                            <td class="amt">
+                                {{ item.total_cost | stringformat:'d'}}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'remove_cart' item.id%}" onclick="return confirm('Are you sure? to Remove')"  class="btn btn-danger btn-sm">
+                                    <i class="fa fa-trash"></i>
+                                    Remove
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="text-center text-danger">
+                                Your Cart is Empty!
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+                        <tr>
+                            <td colspan="4"></td>
+                            
+                            <td ><b>Total Amount</b></td>
+                            <td id="net" >0</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<script>   
+    const nodes = document.querySelectorAll('.amt');
+    const arr = Array.from(nodes);
+    const res = arr.reduce((acc, curr) => {
+    return acc += Number(curr.textContent);
+}, 0);
+document.getElementById("net").innerHTML = "Rs:" + res;
+
+</script>
+
+{% endblock content %}
