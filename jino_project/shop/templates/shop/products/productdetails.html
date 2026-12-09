@@ -7,55 +7,215 @@
 
 {% include 'inc/navbar.html' %}
 
-<section class="bg-light py-4 my-5" >
-
+<section class="bg-light py-4 my-5">
     <div class="container">
-
         <div class="row g-4">
-
             <div class="col-12">
-                <h4 class="mb-3">{{products }} Detail</h4>
-                <hr style="border-color: aliceblue;">
+                <h4 class="mb-3">{{ products }} Detail</h4>
+                <hr>
                 <nav aria-label="breadcrumb">
-  <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{% url 'home'%}">Home</a></li>
-   <li class="breadcrumb-item">
-    <a href="{% url 'collectionview' products.category.name %}">Collection</a>
-</li>
-    <li class="breadcrumb-item active" aria-current="page">{{products}}</li>
-  </ol>
-</nav>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'home' %}">Home</a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'collectionview' products.category.name %}">
+                                Collection
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active">
+                            {{ products }}
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+
+            <div class="col-3 my-4 pic-box">
+
+                {% if products.trendind %}
+                    <div class="hot">Hot</div>
+                {% endif %}
+
+                <img src="{{ products.image.url }}"
+                     class="card-img-top"
+                     alt="{{ products }}"
+                     style="width:100%; height:250px; object-fit:contain;">
 
             </div>
-            <div class="col-3 my-4 pic-box">
-                 {%if products.trendind  %}
-                <div class="hot">Hot</div>
-                {%endif %}
-            <img src="{{ products.image.url }}"
-                             class="card-img-top"
-                             alt="{{ item.name }}"
-                             style="width:100%; height:250px; object-fit:auto;">
-                             </div>  
+
             <div class="col-8 my-3">
-                <h5 class="text-success">{{products | upper}}</h5>
-                <p>{{products.vendor}}</p>
-                <p>{{products.description}}</p>
-                <h6 class="my-2">Current Price:Rs.<s>{{products.orginal_price}}</s></h6>
-                <h5 class="my-2">Offer Price:Rs.{{products.selling_price}}</h5>
+
+                <h5 class="text-success">{{ products | upper }}</h5>
+
+                <p>{{ products.vendor }}</p>
+
+                <p>{{ products.description }}</p>
+
+                <h6 class="my-2">
+                    Current Price: Rs.
+                    <s>{{ products.orginal_price }}</s>
+                </h6>
+
+                <h5 class="my-2">
+                    Offer Price: Rs.{{ products.selling_price }}
+                </h5>
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       value="{{ products.id }}"
+                       id="pid">
+
                 <div class="my-3">
-             {%if products.quantity > 0 %}
-                <button class="btn btn-primary"><i class="fa fa-shopping-cart"> </i> Add to Cart</button>
-             {%else%}
-                <button class="btn btn-secondary"><i class="fa fa-minus"></i>Out of Stack</button>
-                {%endif%}
-                <button class="btn btn-danger"><i class="fa fa-heart"></i></button>
-            </div>   
-                
-           </div>
+                    {% if products.quantity > 0 %}
+                        <p class="input-group" style="width:150px;">
+                            <button type="button"
+                                    class="input-group-text bg-success text-light"
+                                    id="btnMinus">
+                                <i class="fa fa-minus"></i>
+                            </button>
+                            <input type="number"
+                                   name="qty"
+                                   id="txtQty"
+                                   value="1"
+                                   min="1"
+                                   max="10"
+                                   class="form-control text-center">
+                            <button type="button"
+                                    class="input-group-text bg-success text-light"
+                                    id="btnPlus">
+                                <i class="fa fa-plus"></i>
+                            </button>
+                        </p>
+                        <button type="button"
+                                class="btn btn-primary"
+                                id="btnCart">
+                            <i class="fa fa-shopping-cart"></i>
+                            Add to Cart
+                        </button>
+                    {% else %}
+                        <button class="btn btn-secondary">
+                            Out of Stock
+                        </button>
+                    {% endif %}
+                    <button type="button"
+                            class="btn btn-danger"
+                            id="btnFav">
+
+                        <i class="fa fa-heart"></i>
+
+                    </button>
+                </div>
+            </div>
         </div>
-
     </div>
-
 </section>
 
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const btnPlus = document.getElementById("btnPlus");
+    const btnMinus = document.getElementById("btnMinus");
+    const txtQty = document.getElementById("txtQty");
+    const pid = document.getElementById("pid");
+    const btnCart = document.getElementById("btnCart");
+    const btnFav = document.getElementById("btnFav");
+    const csrfInput = document.querySelector(
+        '[name="csrfmiddlewaretoken"]'
+    );
+    const tkn = csrfInput ? csrfInput.value : "";
+    if (!pid) {
+        console.error("Product ID not found!");
+        return;
+    }
+    if (btnPlus && txtQty) {
+        btnPlus.addEventListener("click", function() {
+
+            let qty = parseInt(txtQty.value, 10) || 1;
+            if (qty < 10) {
+                txtQty.value = qty + 1;
+            }
+        });
+    }
+    if (btnMinus && txtQty) {
+        btnMinus.addEventListener("click", function() {
+            let qty = parseInt(txtQty.value, 10) || 1;
+            if (qty > 1) {
+                txtQty.value = qty - 1;
+            }
+        });
+    }
+
+    if (txtQty) {
+        txtQty.addEventListener("input", function() {
+            let qty = parseInt(txtQty.value, 10);
+            if (qty > 10) {
+                txtQty.value = 10;
+            }
+            if (qty < 1 && txtQty.value !== "") {
+                txtQty.value = 1;
+            }
+        });
+    }
+    async function sendRequest(url, postObj) {
+        try {
+            const response = await fetch(url, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-CSRFToken": tkn
+                },
+                body: JSON.stringify(postObj)
+            });
+            const result = await response.text();
+            console.log("URL:", url);
+            console.log("Status:", response.status);
+            console.log("Response:", result);
+            let data;
+            try {
+                data = JSON.parse(result);
+            } catch (error) {
+                console.error("Invalid JSON response:", result);
+                alert(
+                    "Django returned HTML instead of JSON. Check your Django terminal."
+                );
+                return;
+            }
+            if (!response.ok) {
+                alert(data.status || "Request failed!");
+                return;
+            }
+            alert(data.status);
+        }
+        catch (error) {
+            console.error("Fetch Error:", error);
+            alert("Network error! Please try again.");
+        }
+    } 
+    if (btnCart) {
+        btnCart.addEventListener("click", function() {
+            let qty = parseInt(txtQty.value, 10);
+            if (isNaN(qty) || qty < 1 || qty > 10) {
+                alert("Please Enter Quantity Between 1 and 10");
+                return;
+            }
+            let postObj = {
+                product_qty: qty,
+                pid: pid.value
+            };
+            sendRequest("/addtocart/", postObj);
+        });
+    }
+    if (btnFav) {
+        btnFav.addEventListener("click", function() {
+            let postObj = {
+                pid: pid.value
+            };
+            sendRequest("/fav_cart/", postObj);
+        });
+    }
+});
+</script>
 {% endblock content %}
