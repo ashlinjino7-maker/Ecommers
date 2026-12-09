@@ -48,7 +48,7 @@
              {%else%}
                 <button class="btn btn-secondary"><i class="fa fa-minus"></i>Out of Stack</button>
                 {%endif%}
-                <button class="btn btn-danger"><i class="fa fa-heart"></i></button>
+                <button class="favbtn" data-product="{{ product.id }}"><i class="fa fa-heart"></i></button>
             </div>   
                 
            </div>
@@ -57,5 +57,124 @@
     </div>
 
 </section>
+<script>
+    <script>
+$(document).ready(function () {
 
+    $('.favbtn').click(function (e) {
+        e.preventDefault();
+
+        var product_id = $(this).data('product');
+
+        $.ajax({
+            method: "POST",
+            url: "/fav/",
+            data: {
+                'product_id': product_id,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+
+            success: function (response) {
+                alert(response.status);
+            }
+        });
+    });
+
+});
+</script>
+<script>
+$(document).ready(function () {
+
+    $('.favbtn').click(function (e) {
+        e.preventDefault();
+
+        var product_id = $(this).data('product');
+
+        $.ajax({
+            method: "POST",
+            url: "/fav/",
+            data: {
+                'product_id': product_id,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+
+            success: function (response) {
+                alert(response.status);
+            }
+        });
+    });
+
+});
+</script>
+<script>
+$(document).ready(function () {
+
+    $('.favbtn').click(function (e) {
+        e.preventDefault();
+
+        var product_id = $(this).data('product');
+
+        $.ajax({
+            method: "POST",
+            url: "/fav/",
+            data: {
+                'product_id': product_id,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+
+            success: function (response) {
+                alert(response.status);
+            }
+        });
+    });
+
+});
+</script>
+<script>
+$(document).ready(function () {
+
+    $('.favbtn').click(function (e) {
+        e.preventDefault();
+
+        var product_id = $(this).data('product');
+
+        $.ajax({
+            method: "POST",
+            url: "/fav/",
+            data: {
+                'product_id': product_id,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+
+            success: function (response) {
+                alert(response.status);
+            }
+        });
+    });
+
+});
+</script>
+$(document).ready(function () {
+
+    $('.favbtn').click(function (e) {
+        e.preventDefault();
+
+        var product_id = $(this).data('product');
+
+        $.ajax({
+            method: "POST",
+            url: "/fav/",
+            data: {
+                'product_id': product_id,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+
+            success: function (response) {
+                alert(response.status);
+            }
+        });
+    });
+
+});
+</script>
 {% endblock content %}
